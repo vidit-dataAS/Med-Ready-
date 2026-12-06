@@ -1,0 +1,3 @@
+,service_level_%,service_level_Vital_%,stockout_item_days,expiry_writeoff_INR,avg_inventory_INR,turnover_x_annualised
+Baseline (fixed min-max),99.71408522172426,99.36837787217505,70.0,0.0,2180859.8609523815,27.014596095503183
+Optimized (forecast + SS/EOQ),99.84235401490224,99.62774848103749,17.0,0.0,2292427.4679365084,26.11590914191648

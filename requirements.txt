@@ -1,0 +1,7 @@
+pandas
+numpy
+scipy
+statsmodels
+lightgbm
+streamlit
+plotly

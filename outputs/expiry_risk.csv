@@ -1,0 +1,68 @@
+batch_id,item_id,name,qty,units_ahead_FEFO,days_to_expiry,expiry_prob_%,expected_unused,value_at_risk,action
+M036-B3,M036,Multivitamin syrup,5866,0,56,100.0,3172.954862869473,174512.517457821,Transfer to high-demand ward/hospital or return to supplier
+M028-B2,M028,Artesunate inj,1170,0,37,100.0,589.5919554051859,50115.3162094408,Transfer to high-demand ward/hospital or return to supplier
+M036-B1,M036,Multivitamin syrup,793,5964,68,100.0,793.0,43615.0,Transfer to high-demand ward/hospital or return to supplier
+M028-B1,M028,Artesunate inj,350,1170,60,100.0,350.0,29750.0,Transfer to high-demand ward/hospital or return to supplier
+M018-B2,M018,Oxytocin 10IU amp,5931,447,89,100.0,1058.2239708601344,19048.031475482418,Transfer to high-demand ward/hospital or return to supplier
+M031-B2,M031,Midazolam inj,4561,383,90,100.0,641.0884629564314,17950.476962780078,Transfer to high-demand ward/hospital or return to supplier
+M036-B2,M036,Multivitamin syrup,98,5866,62,100.0,98.0,5390.0,Transfer to high-demand ward/hospital or return to supplier
+M017-B2,M017,Atropine amp,1095,0,21,100.0,353.1818841787947,2825.4550734303575,Discount / transfer now
+M038-B2,M038,Povidone iodine 500ml,3163,78,95,0.05,5.016114380635669,476.53086616038854,OK - monitor
+M001-B2,M001,Paracetamol 500mg tab,4849,0,205,0.0,0.0,0.0,OK - monitor
+M001-B1,M001,Paracetamol 500mg tab,4547,4849,297,0.0,0.0,0.0,OK - monitor
+M002-B1,M002,Amoxicillin 500mg cap,6622,0,101,0.0,0.0,0.0,OK - monitor
+M009-B1,M009,Insulin Regular 40IU vial,323,348,146,0.0,0.0,0.0,OK - monitor
+M003-B1,M003,Azithromycin 500mg tab,1700,0,367,0.0,0.0,0.0,OK - monitor
+M004-B1,M004,Ceftriaxone 1g inj,1697,0,95,0.0,0.0,0.0,OK - monitor
+M007-B1,M007,Vancomycin 1g inj,1014,0,372,0.0,0.0,0.0,OK - monitor
+M008-B2,M008,Doxycycline 100mg,2018,0,54,0.0,0.0,0.0,OK - monitor
+M005-B1,M005,Meropenem 1g inj,285,0,361,0.0,0.0,0.0,OK - monitor
+M006-B1,M006,Piperacillin-Tazobactam 4.5g inj,1196,0,306,0.0,0.0,0.0,OK - monitor
+M012-B1,M012,Amlodipine 5mg,11767,0,270,0.0,0.0,0.0,OK - monitor
+M011-B3,M011,Atorvastatin 10mg,2098,17695,555,0.0,0.0,0.0,OK - monitor
+M014-B1,M014,Enoxaparin 40mg inj,321,0,120,0.0,0.0,0.0,OK - monitor
+M012-B2,M012,Amlodipine 5mg,12951,11767,367,0.0,0.0,0.0,OK - monitor
+M015-B1,M015,Heparin 5000IU vial,657,0,262,0.0,0.0,0.0,OK - monitor
+M016-B1,M016,Adrenaline 1mg amp,1594,0,231,0.0,0.0,0.0,OK - monitor
+M017-B1,M017,Atropine amp,38,1095,143,0.0,0.0,0.0,OK - monitor
+M013-B1,M013,Furosemide inj,3576,0,244,0.0,0.0,0.0,OK - monitor
+M018-B1,M018,Oxytocin 10IU amp,447,0,70,0.0,0.0,0.0,OK - monitor
+M009-B3,M009,Insulin Regular 40IU vial,985,671,177,0.0,0.0,0.0,OK - monitor
+M010-B1,M010,Metformin 500mg,3966,0,86,0.0,0.0,0.0,OK - monitor
+M010-B2,M010,Metformin 500mg,1838,3966,532,0.0,0.0,0.0,OK - monitor
+M011-B2,M011,Atorvastatin 10mg,7600,0,532,0.0,0.0,0.0,OK - monitor
+M011-B1,M011,Atorvastatin 10mg,10095,7600,541,0.0,0.0,0.0,OK - monitor
+M008-B1,M008,Doxycycline 100mg,341,2018,324,0.0,0.0,0.0,OK - monitor
+M009-B2,M009,Insulin Regular 40IU vial,348,0,28,0.0,0.0,0.0,OK - monitor
+M023-B1,M023,Ringer Lactate 500ml,7407,2427,436,0.0,0.0,0.0,OK - monitor
+M023-B2,M023,Ringer Lactate 500ml,2427,0,78,0.0,0.0,0.0,OK - monitor
+M022-B1,M022,Normal Saline 500ml,12165,0,486,0.0,0.0,0.0,OK - monitor
+M021-B2,M021,Cough syrup,99,427,82,0.0,0.0,0.0,OK - monitor
+M021-B1,M021,Cough syrup,427,0,70,0.0,0.0,0.0,OK - monitor
+M020-B1,M020,Budesonide neb,1038,0,43,0.0,0.0,0.0,OK - monitor
+M019-B1,M019,Salbutamol inhaler,1116,0,411,0.0,0.0,0.0,OK - monitor
+M024-B1,M024,Dextrose 5% 500ml,2579,0,453,0.0,0.0,0.0,OK - monitor
+M027-B1,M027,ORS sachet,1825,0,402,0.0,0.0,0.0,OK - monitor
+M029-B3,M029,Diclofenac inj,298,0,86,0.0,0.0,0.0,OK - monitor
+M029-B2,M029,Diclofenac inj,905,820,422,0.0,0.0,0.0,OK - monitor
+M029-B1,M029,Diclofenac inj,522,298,157,0.0,0.0,0.0,OK - monitor
+M026-B2,M026,Pantoprazole 40mg inj,653,690,291,0.0,0.0,0.0,OK - monitor
+M026-B1,M026,Pantoprazole 40mg inj,690,0,168,0.0,0.0,0.0,OK - monitor
+M027-B2,M027,ORS sachet,2085,1825,531,0.0,0.0,0.0,OK - monitor
+M025-B1,M025,Ondansetron 4mg inj,3513,0,183,0.0,0.0,0.0,OK - monitor
+M033-B1,M033,Lignocaine 2% vial,248,0,267,0.0,0.0,0.0,OK - monitor
+M032-B1,M032,Propofol inj,1250,0,255,0.0,0.0,0.0,OK - monitor
+M031-B1,M031,Midazolam inj,383,0,45,0.0,0.0,0.0,OK - monitor
+M030-B1,M030,Tramadol inj,2220,0,322,0.0,0.0,0.0,OK - monitor
+M034-B1,M034,Vitamin B-complex,1107,4276,287,0.0,0.0,0.0,OK - monitor
+M033-B3,M033,Lignocaine 2% vial,1,248,328,0.0,0.0,0.0,OK - monitor
+M034-B2,M034,Vitamin B-complex,4276,0,229,0.0,0.0,0.0,OK - monitor
+M033-B2,M033,Lignocaine 2% vial,2214,249,405,0.0,0.0,0.0,OK - monitor
+M035-B1,M035,Calcium + D3,1939,10706,202,0.0,0.0,0.0,OK - monitor
+M035-B2,M035,Calcium + D3,10706,0,144,0.0,0.0,0.0,OK - monitor
+M034-B3,M034,Vitamin B-complex,1031,5383,395,0.0,0.0,0.0,OK - monitor
+M037-B1,M037,Cetirizine 10mg,10266,0,400,0.0,0.0,0.0,OK - monitor
+M038-B1,M038,Povidone iodine 500ml,78,0,32,0.0,0.0,0.0,OK - monitor
+M039-B2,M039,Hydrocortisone inj,1656,0,102,0.0,0.0,0.0,OK - monitor
+M039-B1,M039,Hydrocortisone inj,194,1656,411,0.0,0.0,0.0,OK - monitor
+M040-B1,M040,Human albumin 20%,147,0,127,0.0,0.0,0.0,OK - monitor

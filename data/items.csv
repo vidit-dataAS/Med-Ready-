@@ -1,0 +1,41 @@
+item_id,name,category,ved,unit_cost,base_daily,lead_mean,lead_sd,shelf_life,season
+M001,Paracetamol 500mg tab,Analgesic,E,0.8,900,5,1,720,flu
+M002,Amoxicillin 500mg cap,Antibiotic,V,6.0,260,6,2,540,flu
+M003,Azithromycin 500mg tab,Antibiotic,V,22.0,120,6,2,540,flu
+M004,Ceftriaxone 1g inj,Antibiotic,V,45.0,150,7,2,360,flu
+M005,Meropenem 1g inj,Antibiotic,V,320.0,25,10,3,540,flat
+M006,Piperacillin-Tazobactam 4.5g inj,Antibiotic,V,180.0,30,9,3,540,flat
+M007,Vancomycin 1g inj,Antibiotic,V,150.0,28,9,3,540,flat
+M008,Doxycycline 100mg,Antibiotic,E,3.5,150,6,2,540,monsoon
+M009,Insulin Regular 40IU vial,Antidiabetic,V,150.0,40,7,2,240,flat
+M010,Metformin 500mg,Antidiabetic,E,1.2,600,5,1,720,flat
+M011,Atorvastatin 10mg,Cardiac,E,2.5,500,5,1,720,flat
+M012,Amlodipine 5mg,Cardiac,E,1.5,550,5,1,720,flat
+M013,Furosemide inj,Cardiac,V,6.0,90,5,1,540,flat
+M014,Enoxaparin 40mg inj,Anticoagulant,V,260.0,35,8,3,540,flat
+M015,Heparin 5000IU vial,Anticoagulant,V,95.0,30,8,3,360,flat
+M016,Adrenaline 1mg amp,Emergency,V,12.0,50,6,2,360,flat
+M017,Atropine amp,Emergency,V,8.0,30,6,2,360,flat
+M018,Oxytocin 10IU amp,Obstetric,V,18.0,45,7,2,180,flat
+M019,Salbutamol inhaler,Respiratory,V,140.0,40,7,2,540,flu
+M020,Budesonide neb,Respiratory,E,35.0,70,7,2,540,flu
+M021,Cough syrup,Respiratory,D,48.0,60,6,2,360,flu
+M022,Normal Saline 500ml,IV Fluids,V,24.0,450,4,1,720,flat
+M023,Ringer Lactate 500ml,IV Fluids,V,28.0,300,4,1,720,flat
+M024,Dextrose 5% 500ml,IV Fluids,E,26.0,220,4,1,720,flat
+M025,Ondansetron 4mg inj,GI,E,9.0,140,6,2,540,monsoon
+M026,Pantoprazole 40mg inj,GI,E,38.0,160,6,2,540,flat
+M027,ORS sachet,GI,E,6.0,180,4,1,720,monsoon
+M028,Artesunate inj,Antimalarial,V,85.0,12,10,3,360,monsoon
+M029,Diclofenac inj,Analgesic,D,7.0,120,5,1,540,flat
+M030,Tramadol inj,Analgesic,E,14.0,60,6,2,540,flat
+M031,Midazolam inj,Anaesthesia,V,28.0,40,8,2,360,flat
+M032,Propofol inj,Anaesthesia,V,110.0,35,8,2,360,flat
+M033,Lignocaine 2% vial,Anaesthesia,E,20.0,60,6,2,540,flat
+M034,Vitamin B-complex,Supplement,D,1.0,400,5,1,540,flat
+M035,Calcium + D3,Supplement,D,2.0,350,5,1,540,flat
+M036,Multivitamin syrup,Supplement,D,55.0,40,6,2,360,flat
+M037,Cetirizine 10mg,Antihistamine,D,0.9,300,5,1,720,flu
+M038,Povidone iodine 500ml,Antiseptic,D,95.0,25,6,2,720,flat
+M039,Hydrocortisone inj,Steroid,E,30.0,55,7,2,540,flat
+M040,Human albumin 20%,Blood Product,V,3400.0,6,12,4,365,flat
