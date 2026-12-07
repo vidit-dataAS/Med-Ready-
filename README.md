@@ -8,6 +8,19 @@ Forecast-driven replenishment and expiry-risk control for a hospital pharmacy.
 MediStock predicts daily demand for each drug, sets **safety stock, reorder points and EOQ** by
 criticality, and flags batches likely to **expire unused** under FEFO (first-expiry, first-out).
 
+![MediStock dashboard: KPIs and today's order list](docs/order-today.jpg)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/forecast.jpg" alt="Demand history and 90-day forecast for one drug"></td>
+    <td width="50%"><img src="docs/backtest.jpg" alt="180-day backtest: baseline vs optimized policy"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Per-drug demand history and 90-day forecast</sub></td>
+    <td align="center"><sub>180-day backtest: fixed min-max vs optimized policy</sub></td>
+  </tr>
+</table>
+
 ## Highlights
 
 Results on the bundled synthetic dataset (40 drugs, 730 days of dispensing):
