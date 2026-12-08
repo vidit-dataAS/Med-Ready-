@@ -3,10 +3,13 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Streamlit](https://img.shields.io/badge/dashboard-Streamlit-FF4B4B)
 ![LightGBM](https://img.shields.io/badge/forecasting-LightGBM-2ea44f)
+[![Live demo](https://img.shields.io/badge/live%20demo-Vercel-000000?logo=vercel)](https://medistock-ebon.vercel.app)
 
 Forecast-driven replenishment and expiry-risk control for a hospital pharmacy.
 MediStock predicts daily demand for each drug, sets **safety stock, reorder points and EOQ** by
 criticality, and flags batches likely to **expire unused** under FEFO (first-expiry, first-out).
+
+**🔗 Live dashboard: [medistock-ebon.vercel.app](https://medistock-ebon.vercel.app)**
 
 ![MediStock dashboard: KPIs and today's order list](docs/order-today.jpg)
 
@@ -74,6 +77,16 @@ streamlit run app.py       # dashboard at http://localhost:8501
 
 > Precomputed `data/` and `outputs/` are committed, so `streamlit run app.py` works right after install.
 
+### Static web version (Vercel)
+
+Vercel can't run Streamlit, so the live demo is a static build of the same dashboard in `public/`,
+drawn with Plotly.js from `public/data.json`. After re-running the pipeline, refresh it and redeploy:
+
+```bash
+python build_web.py          # outputs/*.csv -> public/data.json
+npx vercel deploy --prod     # vercel.json serves public/ with no build step
+```
+
 ## Project structure
 
 | File | Purpose |
@@ -86,6 +99,8 @@ streamlit run app.py       # dashboard at http://localhost:8501
 | `simulate.py` | 180-day before/after backtest of the fixed min-max and optimized policies |
 | `pipeline.py` | Runs every step and writes `outputs/` |
 | `app.py` | Streamlit dashboard |
+| `build_web.py` | Exports outputs to `public/data.json` for the static dashboard |
+| `public/index.html` | Static dashboard deployed on Vercel |
 
 ## Formulas
 
