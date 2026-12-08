@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediStock - Hospital Pharmacy Inventory Optimizer</title>
+<meta name="description" content="Forecast-driven replenishment and expiry-risk control for a hospital pharmacy.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💊</text></svg>">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  :root {
+    --bg: #0e1117; --panel: #161b24; --line: #262c38; --text: #fafafa; --muted: #a3a8b4;
+    --accent: #ff4b4b; --blue: #83c9ff; --blue2: #0068c9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 48px 32px 64px; }
+  h1 { font-size: 2.4rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  h2 { font-size: 1.5rem; margin: 8px 0 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .kpi .label { color: var(--muted); font-size: 0.9rem; }
+  .kpi .value { font-size: 2.1rem; font-variant-numeric: tabular-nums; }
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-bottom: 24px; overflow-x: auto; }
+  .tabs button { background: none; border: 0; color: var(--text); font: inherit; padding: 8px 0;
+                 border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+  .tabs button:hover { color: var(--accent); }
+  .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .table-wrap { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 500;
+       text-align: left; cursor: pointer; user-select: none; }
+  th:hover { color: var(--text); }
+  td.num, th.num { text-align: right; }
+  tr:hover td { background: #1b2130; }
+  .row { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; flex-wrap: wrap; }
+  .stat { margin: 18px 0; }
+  .stat .label { color: var(--muted); font-size: 0.9rem; }
+  .stat .value { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+  label { color: var(--muted); }
+  select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px;
+           padding: 8px 10px; font: inherit; min-width: 320px; }
+  input[type=checkbox] { accent-color: var(--accent); }
+  .chart { width: 100%; min-height: 420px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.8rem; }
+  .V { background: #4a1d22; color: #ff8a8a; } .E { background: #3d3415; color: #ffd166; } .D { background: #1d3340; color: #83c9ff; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+  footer a { color: var(--blue); }
+  @media (max-width: 800px) {
+    main { padding: 28px 16px; } h1 { font-size: 1.7rem; }
+    .kpis { grid-template-columns: repeat(2, 1fr); } .kpi .value { font-size: 1.6rem; }
+    select { min-width: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>💊 MediStock - Hospital Pharmacy Inventory Optimizer</h1>
+  <p class="sub">Forecast-driven replenishment and expiry-risk control. Synthetic data: 40 drugs, 730 days of dispensing.</p>
+
+  <section class="kpis" id="kpis"></section>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+
+  <section class="panel" id="p-order">
+    <h2>What to order today</h2>
+    <div class="row"><label><input type="checkbox" id="only-reorder" checked> Show only items to reorder</label></div>
+    <div class="table-wrap" id="order-table"></div>
+    <div class="stat"><div class="label">Total PO value (INR)</div><div class="value" id="po-total"></div></div>
+  </section>
+
+  <section class="panel" id="p-stockout" hidden>
+    <h2>Probability of stock-out during supplier lead time</h2>
+    <div class="chart" id="stockout-chart"></div>
+  </section>
+
+  <section class="panel" id="p-expiry" hidden>
+    <h2>Batches likely to expire unused</h2>
+    <div class="stat"><div class="label">Working capital locked in at-risk stock (INR)</div><div class="value" id="expiry-total"></div></div>
+    <div class="table-wrap" id="expiry-table"></div>
+  </section>
+
+  <section class="panel" id="p-forecast" hidden>
+    <div class="row"><label for="item">Item</label><select id="item"></select></div>
+    <div class="chart" id="fc-chart"></div>
+    <div class="chart" id="hold-chart"></div>
+    <div class="table-wrap" id="metrics-table"></div>
+  </section>
+
+  <section class="panel" id="p-abc" hidden>
+    <h2>ABC (value) × VED (criticality)</h2>
+    <div class="chart" id="abc-chart" style="min-height:360px"></div>
+    <div class="table-wrap" id="cls-table"></div>
+  </section>
+
+  <section class="panel" id="p-ba" hidden>
+    <h2>180-day backtest, same demand and lead times for both policies</h2>
+    <div class="table-wrap" id="ba-table"></div>
+    <div class="chart" id="ba-chart"></div>
+  </section>
+
+  <footer>
+    Static build of the MediStock Streamlit dashboard. Source and method:
+    <a href="https://github.com/vidit-dataAS/Med-Ready-">github.com/vidit-dataAS/Med-Ready-</a>
+  </footer>
+</main>
+
+<script>
+const fmt = (v, d = 0) => v == null || Number.isNaN(v) ? "" :
+  Number(v).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const LAYOUT = {
+  paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+  font: { color: "#fafafa", family: "Source Sans 3, system-ui, sans-serif" },
+  margin: { l: 60, r: 20, t: 50, b: 50 },
+  xaxis: { gridcolor: "#262c38", zerolinecolor: "#262c38" },
+  yaxis: { gridcolor: "#262c38", zerolinecolor: "#262c38" },
+  legend: { bgcolor: "rgba(0,0,0,0)" },
+};
+const CFG = { responsive: true, displaylogo: false };
+const VED_COLOR = { V: "#ff4b4b", E: "#ffd166", D: "#83c9ff" };
+const plot = (id, traces, layout) => Plotly.react(id, traces, { ...LAYOUT, ...layout,
+  xaxis: { ...LAYOUT.xaxis, ...(layout.xaxis || {}) }, yaxis: { ...LAYOUT.yaxis, ...(layout.yaxis || {}) } }, CFG);
+
+// Sortable table: cols = [{key, label, num?, d?, render?}]
+function table(el, rows, cols) {
+  let sortKey = null, asc = true;
+  const draw = () => {
+    const data = sortKey == null ? rows : [...rows].sort((a, b) => {
+      const x = a[sortKey], y = b[sortKey];
+      return (x > y ? 1 : x < y ? -1 : 0) * (asc ? 1 : -1);
+    });
+    el.innerHTML = `<table><thead><tr>${cols.map(c =>
+      `<th class="${c.num ? "num" : ""}" data-k="${c.key}">${esc(c.label)}${sortKey === c.key ? (asc ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>
+      <tbody>${data.map(r => `<tr>${cols.map(c => `<td class="${c.num ? "num" : ""}">${
+        c.render ? c.render(r[c.key], r) : c.num ? fmt(r[c.key], c.d ?? 0) : esc(r[c.key] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    el.querySelectorAll("th").forEach(th => th.onclick = () => {
+      const k = th.dataset.k; asc = sortKey === k ? !asc : true; sortKey = k; draw();
+    });
+  };
+  draw();
+}
+const vedPill = v => `<span class="pill ${v}">${v}</span>`;
+
+async function main() {
+  const D = await (await fetch("data.json")).json();
+
+  // KPIs
+  const k = D.kpi;
+  document.getElementById("kpis").innerHTML = [
+    ["Items to reorder today", k.reorder],
+    ["Critical (Vital) items at >25% stock-out risk", k.vital_risk],
+    ["Expiry value at risk (INR)", fmt(k.expiry_value)],
+    ["Best forecast WAPE", `${k.best_wape.toFixed(1)}% (${k.best_model})`],
+  ].map(([l, v]) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div></div>`).join("");
+
+  // Tabs
+  const TABS = [["p-order", "Order today"], ["p-stockout", "Stock-out risk"], ["p-expiry", "Expiry risk (FEFO)"],
+                ["p-forecast", "Forecasts"], ["p-abc", "ABC x VED"], ["p-ba", "Before vs After"]];
+  const nav = document.getElementById("tabs");
+  nav.innerHTML = TABS.map(([id, l], i) =>
+    `<button role="tab" data-p="${id}" aria-selected="${i === 0}">${l}</button>`).join("");
+  nav.querySelectorAll("button").forEach(b => b.onclick = () => {
+    nav.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b));
+    TABS.forEach(([id]) => document.getElementById(id).hidden = id !== b.dataset.p);
+    window.dispatchEvent(new Event("resize"));   // let Plotly size charts that were hidden
+    history.replaceState(null, "", "#" + b.dataset.p.slice(2));
+  });
+
+  // 1. Order today
+  const orderCols = [
+    { key: "name", label: "name" }, { key: "abc", label: "abc" }, { key: "ved", label: "ved", render: vedPill },
+    { key: "on_hand", label: "on_hand", num: 1 }, { key: "days_cover", label: "days_cover", num: 1, d: 1 },
+    { key: "reorder_point", label: "reorder_point", num: 1, d: 1 }, { key: "safety_stock", label: "safety_stock", num: 1, d: 1 },
+    { key: "eoq", label: "eoq", num: 1, d: 1 }, { key: "order_qty", label: "order_qty", num: 1 },
+    { key: "order_value", label: "order_value", num: 1 }, { key: "stockout_prob_%", label: "stockout_prob_%", num: 1, d: 1 },
+  ];
+  const drawOrder = () => {
+    const only = document.getElementById("only-reorder").checked;
+    const rows = only ? D.order.filter(r => r.reorder_now) : D.order;
+    table(document.getElementById("order-table"), rows, orderCols);
+    document.getElementById("po-total").textContent = fmt(rows.reduce((s, r) => s + r.order_value, 0));
+  };
+  document.getElementById("only-reorder").onchange = drawOrder;
+  drawOrder();
+
+  // 2. Stock-out risk (top 15)
+  const top = [...D.order].sort((a, b) => b["stockout_prob_%"] - a["stockout_prob_%"]).slice(0, 15);
+  plot("stockout-chart", ["V", "E", "D"].map(v => {
+    const rs = top.filter(r => r.ved === v);
+    return { type: "bar", orientation: "h", name: v, marker: { color: VED_COLOR[v] },
+             x: rs.map(r => r["stockout_prob_%"]), y: rs.map(r => r.name),
+             hovertemplate: "%{y}: %{x:.1f}%<extra>VED " + v + "</extra>" };
+  }), { height: 520, margin: { l: 200, r: 20, t: 20, b: 50 }, legend: { title: { text: "ved" } },
+        xaxis: { title: "stock-out probability (%)" },
+        yaxis: { categoryorder: "array", categoryarray: top.map(r => r.name).reverse() } });
+
+  // 3. Expiry risk
+  document.getElementById("expiry-total").textContent = fmt(D.risk.reduce((s, r) => s + r.value_at_risk, 0));
+  table(document.getElementById("expiry-table"), D.risk.filter(r => r["expiry_prob_%"] >= 20), [
+    { key: "batch_id", label: "batch_id" }, { key: "name", label: "name" }, { key: "qty", label: "qty", num: 1 },
+    { key: "units_ahead_FEFO", label: "units_ahead_FEFO", num: 1 }, { key: "days_to_expiry", label: "days_to_expiry", num: 1 },
+    { key: "expiry_prob_%", label: "expiry_prob_%", num: 1, d: 1 }, { key: "expected_unused", label: "expected_unused", num: 1, d: 1 },
+    { key: "value_at_risk", label: "value_at_risk", num: 1 }, { key: "action", label: "action" },
+  ]);
+
+  // 4. Forecasts
+  const sel = document.getElementById("item");
+  sel.innerHTML = D.classification.map(c => `<option value="${c.item_id}">${esc(c.name)}</option>`).join("");
+  const drawForecast = () => {
+    const iid = sel.value, name = sel.options[sel.selectedIndex].text, s = D.series[iid] || {};
+    plot("fc-chart", [
+      { x: (s.actual || []).map(p => p[0]), y: (s.actual || []).map(p => p[1]), name: "actual", mode: "lines", line: { color: "#83c9ff" } },
+      { x: (s.forecast || []).map(p => p[0]), y: (s.forecast || []).map(p => p[1]), name: "forecast", mode: "lines", line: { color: "#0068c9" } },
+    ], { title: { text: `${name}: last 120 days + 90-day forecast`, font: { size: 16 } }, yaxis: { title: "qty" } });
+    const h = D.holdout[iid] || { dates: [] };
+    const colors = { "Holt-Winters": "#83c9ff", "LightGBM": "#0068c9", "Moving Avg (7d)": "#ffabab", "Actual": "#ff4b4b" };
+    plot("hold-chart", Object.keys(h).filter(k => k !== "dates").map(m => ({
+      x: h.dates, y: h[m], name: m, mode: "lines",
+      line: { color: colors[m], width: m === "Actual" ? 2.5 : 1.8, dash: m === "Actual" ? "solid" : undefined } })),
+      { title: { text: "28-day holdout: models vs actual", font: { size: 16 } }, yaxis: { title: "qty" } });
+  };
+  sel.onchange = drawForecast;
+  drawForecast();
+  table(document.getElementById("metrics-table"), D.metrics, [
+    { key: "model", label: "model" }, { key: "WAPE_%", label: "WAPE_%", num: 1, d: 2 },
+    { key: "MAPE_weekly_%", label: "MAPE_weekly_%", num: 1, d: 2 }, { key: "bias_%", label: "bias_%", num: 1, d: 2 },
+  ]);
+
+  // 5. ABC x VED
+  const A = ["A", "B", "C"], V = ["V", "E", "D"];
+  const z = A.map(a => V.map(v => D.classification.filter(c => c.abc === a && c.ved === v).length));
+  plot("abc-chart", [{ type: "heatmap", x: V, y: A, z, text: z, texttemplate: "%{text}", colorscale: "Blues",
+                       hovertemplate: "ABC %{y} × VED %{x}: %{z} items<extra></extra>" }],
+       { height: 360, xaxis: { title: "ved" }, yaxis: { title: "abc", autorange: "reversed" } });
+  table(document.getElementById("cls-table"), D.classification, [
+    { key: "name", label: "name" }, { key: "category", label: "category" }, { key: "abc", label: "abc" },
+    { key: "ved", label: "ved", render: vedPill }, { key: "control", label: "control" },
+    { key: "annual_value", label: "annual_value", num: 1 }, { key: "service_level", label: "service_level", num: 1, d: 2 },
+  ]);
+
+  // 6. Before vs After
+  const ba = D.before_after;
+  table(document.getElementById("ba-table"), ba.metrics.map((m, i) => {
+    const r = { metric: m }; ba.policies.forEach((p, j) => r[p] = ba.values[j][i]); return r;
+  }), [{ key: "metric", label: "" }, ...ba.policies.map(p => ({ key: p, label: p, num: 1, d: 2 }))]);
+  const sums = ba.policies.map(p => D.before_after_items.filter(r => r.policy === p).reduce((s, r) => s + r.stockout_days, 0));
+  plot("ba-chart", [{ type: "bar", x: ba.policies, y: sums, marker: { color: ["#83c9ff", "#0068c9"] },
+                      text: sums, textposition: "outside" }],
+       { title: { text: "Stock-out item-days", font: { size: 16 } }, yaxis: { title: "stockout_days" } });
+
+  // Deep link to a tab via #hash
+  const want = location.hash.slice(1);
+  const btn = want && nav.querySelector(`button[data-p="p-${want}"]`);
+  if (btn) btn.click();
+}
+main().catch(e => {
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<p style="color:#ff4b4b">Failed to load data: ${esc(e.message)}</p>`);
+});
+</script>
+</body>
+</html>
